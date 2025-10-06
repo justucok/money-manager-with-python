@@ -43,7 +43,10 @@
               Account</a>
           </li>
           <li>
-            <a href="{{ url_for('transactions.create') }}" class="text-white hover:underline">Add New Transaction</a>
+            <a href="{{ url_for('transactions.createIncome') }}" class="text-white hover:underline">Add New Income</a>
+          </li>
+          <li>
+            <a href="{{ url_for('transactions.createExpense') }}" class="text-white hover:underline">Add New Expense</a>
           </li>
           {% endif %}
           <!-- <li>

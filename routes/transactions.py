@@ -4,6 +4,7 @@ from functools import wraps
 from models.transaction import TransactionModel
 from models.account import AccountModel
 from models.category import CategoryModel
+from models.expense import ExpenseModel
 from config import GSHEET_URL
 
 transaction_bp = Blueprint("transactions", __name__)
@@ -30,66 +31,100 @@ def index():
     # Filter records berdasarkan bulan
     filtered = []
     for r in records:
-        if "date" in r and r["date"]:  
-            # Pastikan format tanggal sama (YYYY-MM-DD)
+        if "date" in r and r["date"]:
             record_month = r["date"][:7]  # ambil YYYY-MM
             if record_month == month:
                 filtered.append(r)
 
+    # Urutkan berdasarkan tanggal terbaru (descending)
+    filtered.sort(key=lambda x: datetime.strptime(x["date"], "%Y-%m-%d"), reverse=True)
+
+    # Pisahkan income dan expense
+    incomes = [r for r in filtered if r["type"] == "income"]
+    expenses = [r for r in filtered if r["type"] == "expense"]
+
     # Hitung balance dari filtered
     balances = TransactionModel.calculate_balance(filtered)
     
-
     return render_template(
         "transactions/index.html",
         records=filtered,
+        incomes=incomes,
+        expenses=expenses,
         balances=balances,
         current_month=month,
-        gsheet_url= GSHEET_URL
+        gsheet_url=GSHEET_URL
     )
 
-@transaction_bp.route('/create')
+@transaction_bp.route('/create-income')
 @login_required
-def create():
+def createIncome():
     accounts = AccountModel.all()
-    categories = CategoryModel.all()
-    return render_template("transactions/create.html", accounts = accounts, categories = categories)
+    # hanya ambil kategori dengan type income
+    categories = [c for c in CategoryModel.all() if c["type"].lower() == "income"]
+    trans_type = "income"
+    placeholder = "Pemasukannya dari mana? Kamu daper pemasukan apa?"
+    
+    
+    return render_template(
+        "transactions/create.html",
+        accounts=accounts,
+        categories=categories,
+        trans_type=trans_type,
+        placeholder=placeholder
+    )
+
+
+@transaction_bp.route('/create-expense')
+@login_required
+def createExpense():
+    accounts = AccountModel.all()
+    # hanya ambil kategori dengan type expense
+    categories = [c for c in CategoryModel.all() if c["type"].lower() == "expense"]
+    trans_type = "expense"
+    placeholder = "Belinya dimana? Kamu beli apa?"
+    
+    return render_template(
+        "transactions/create.html",
+        accounts=accounts,
+        categories=categories,
+        trans_type=trans_type,
+        placeholder=placeholder
+    )
+
 
 @transaction_bp.route('/store', methods=["POST"])
+@login_required
 def store():
     trans_type = request.form["type"].lower()   # "income" / "expense"
-    category_id = int(request.form["category"]) # gunakan id category
+    category = request.form["category"] # gunakan id category
     amount = float(request.form["amount"])
     account_name = request.form["account"]
-    note = request.form["note"]
+    description = request.form["description"]
 
-    # 🔎 Ambil kategori dari DB
-    category = CategoryModel.find(category_id)
-    if not category:
-        flash("Kategori tidak ditemukan!", "error")
-        return redirect(url_for("transactions.index"))
+    # Simpan transaksi langsung (tanpa validasi type, karena sudah difilter di form)
+    TransactionModel.add(
+        trans_type,
+        category,
+        amount,
+        account_name,
+        description,
+    )
 
-    # ✅ Validasi: type transaksi harus sama dengan type category
-    if category["type"].lower() != trans_type:
-        flash(f"Kategori '{category['category']}' hanya berlaku untuk transaksi {category['type']}.", "error")
-        return redirect(url_for("transactions.index"))
 
-    # 1️⃣ Simpan transaksi
-    TransactionModel.add(trans_type, category["category"], amount, account_name, note)
-
-    # 2️⃣ Update balance akun
+    # Update saldo akun
     accounts = AccountModel.all()
     account = next((a for a in accounts if a["name"] == account_name), None)
 
     if account:
         current_balance = float(account.get("balance", 0))
-
-        if trans_type == "income":
-            new_balance = current_balance + amount
-        else:  # expense
-            new_balance = current_balance - amount
-
+        new_balance = (
+            current_balance + amount
+            if trans_type == "income"
+            else current_balance - amount
+        )
         AccountModel.update_balance(account["id"], new_balance)
+
     flash("Transaksi berhasil ditambahkan!", "success")
     return redirect(url_for('transactions.index'))
 

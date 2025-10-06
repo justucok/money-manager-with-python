@@ -10,7 +10,7 @@ class TransactionModel:
     @staticmethod
     def all():
         res = requests.get(url=url)
-        print("DEBUG GET:", res.status_code, res.text)
+        # print("DEBUG GET:", res.status_code, res.text)
         records = res.json().get("transactions", [])
         # pastikan semua record punya id
         return [
@@ -19,28 +19,28 @@ class TransactionModel:
                 "date": rec.get("date"),
                 "type": rec.get("type"),
                 "category": rec.get("category"),
-                "amount": float(rec.get("amount")),
+                "amount": rec.get("amount"),
                 "account": rec.get("account"),
-                "note": rec.get("note")
+                "description": rec.get("description")
             }
             for rec in records
         ]
 
     @staticmethod
-    def add(trans_type, category, amount, account, note=""):
+    def add(trans_type, category, amount, account, description=""):
         date = datetime.now().strftime("%Y-%m-%d")
-        payload = {
+        body = {
             "transaction": {
                 "date": date,
                 "type": trans_type,
                 "category": category,
-                "amount": float(amount),
+                "amount": amount,
                 "account": account,
-                "note": note,
+                "description": description,
             }
         }
-        res = requests.post(url=url, json=payload)
-        print("DEBUG POST:", res.status_code, res.text)
+        res = requests.post(url=url, json=body)
+        print("DEBUG POST TRANSACTION:", res.status_code, res.text)
 
         # Sheety balikan data transaction + id
         data = res.json().get("transaction", {})
@@ -51,8 +51,10 @@ class TransactionModel:
             "category": data.get("category"),
             "amount": data.get("amount"),
             "account": data.get("account"),
-            "note": data.get("note")
+            "description": data.get("description")
         }
+        
+    
         
     @staticmethod
     def get(transaction_id):

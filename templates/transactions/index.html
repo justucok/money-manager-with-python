@@ -8,17 +8,6 @@
         Create and track your income and expenses with just a few clicks.
         Stay on top of your financial health anytime, anywhere.
     </p>
-    {% if session['user']['role'] == 'Administrator' %}
-    <a href="{{ url_for('transactions.create') }}"
-        class="inline-flex items-center justify-center px-6 py-3 text-lg font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900">
-        Create New Transaction
-        <svg class="w-4 h-4 ms-2 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-            viewBox="0 0 14 10">
-            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M1 5h12m0 0L9 1m4 4L9 9" />
-        </svg>
-    </a>
-    {% endif %}
 </div>
 
 <div class="mx-4 px-2 mb-6 flex justify-end">
@@ -31,6 +20,7 @@
     </form>
 </div>
 
+<!-- Income Table -->
 <div class="countainer overflow-x-auto mx-4 px-2">
     <table class="w-full text-sm text-left rtl:text-right text-gray-200">
         <thead class="text-xs text-gray-700 uppercase bg-gray-100">
@@ -63,7 +53,93 @@
                 </td>
             </tr>
             {% else %}
-            {% for r in records %}
+            {% for r in incomes %}
+            <tr class="bg-gray-800">
+                <th scope="row" class="px-6 py-4 font-bold whitespace-nowrap text-white">
+                    {{ r['category'] }}
+                </th>
+                {% if r['type'] == "expense" %}
+                <td class="px-6 py-4 text-red-400">
+                    {{ r['type'].upper() }}
+                </td>
+                {% else %}
+                <td class="px-6 py-4 text-green-400">
+                    {{ r['type'].upper() }}
+                </td>
+                {% endif %}
+                <td class="px-6 py-4">
+                    Rp {{ r['amount'] }}
+                </td>
+                <td class="px-6 py-4">
+                    {{ r['account'] }}
+                </td>
+                <td class="px-6 py-4">
+                    {{ r['date'] }}
+                </td>
+                <td class="px-6 py-4">
+                    <form action="{{ url_for('transactions.delete', transaction_id=r['id']) }}" method="post"
+                        style="display:inline;">
+                        <button type="submit" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
+                       focus:ring-4 focus:outline-none focus:ring-red-300 font-medium 
+                       rounded-lg text-sm px-2 py-0.5 text-center mb-2">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+        </tbody>
+        <tfoot>
+            <tr class="font-semibold text-gray-900">
+                <td class="px-6 py-3"></td>
+                <td class="px-6 py-3"></td>
+                <td class="px-6 py-3"></td>
+                <td class="px-6 py-3"></td>
+                <th scope="row" class="px-6 py-3 text-base">Balance</th>
+                {% if balances.__total__ < 0 %} <td class="px-6 py-3 text-red-900">Rp. {{ balances.__total__ }}</td>
+                    {% else %}
+                    <td class="px-6 py-3">Rp. {{ balances.__total__ }}</td>
+                    {% endif %}
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<!-- Expense Table -->
+<div class="countainer overflow-x-auto mx-4 px-2">
+    <table class="w-full text-sm text-left rtl:text-right text-gray-200">
+        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+            <tr>
+                <th scope="col" class="px-6 py-3 rounded-s-lg">
+                    Category
+                </th>
+                <th scope="col" class="px-6 py-3">
+                    Type
+                </th>
+                <th scope="col" class="px-6 py-3 rounded-e-lg">
+                    Amount
+                </th>
+                <th scope="col" class="px-6 py-3 rounded-e-lg">
+                    Account
+                </th>
+                <th scope="col" class="px-6 py-3 rounded-e-lg">
+                    Date
+                </th>
+                <th scope="col" class="px-6 py-3 rounded-e-lg">
+                    Action
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if not records %}
+            <tr>
+                <td colspan="6" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                    Belum ada transaksi
+                </td>
+            </tr>
+            {% else %}
+            {% for r in expenses %}
             <tr class="bg-gray-800">
                 <th scope="row" class="px-6 py-4 font-bold whitespace-nowrap text-white">
                     {{ r['category'] }}

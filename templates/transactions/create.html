@@ -13,9 +13,8 @@
                 <label for="type" class="block mb-2 text-sm font-medium text-gray-900">Type</label>
                 <select name="type" id="type"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                    required>
-                    <option value="income">Income</option>
-                    <option value="expense">Expense</option>
+                    required aria-readonly="true">
+                    <option value="{{ trans_type }}">{{ trans_type }}</option>
                 </select>
             </div>
 
@@ -28,7 +27,7 @@
                         required>
                         <option value="">-- Select Category --</option>
                         {% for c in categories %}
-                        <option value="{{ c['id'] }}" data-type="{{ c['type'] }}">
+                        <option value="{{ c['category'] }}" data-type="{{ c['type'] }}">
                             {{ c['category'] }}
                         </option>
                         {% endfor %}
@@ -57,12 +56,12 @@
             </div>
         </div>
 
-        <!-- Note -->
+        <!-- Description -->
         <div class="mb-6">
-            <label for="note" class="block mb-2 text-sm font-medium text-gray-900">Note</label>
-            <textarea name="note" id="note" rows="3"
+            <label for="description" class="block mb-2 text-sm font-medium text-gray-900">Description</label>
+            <textarea name="description" id="description" rows="3"
                 class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                placeholder="Belinya di mana? Kamu beli apa?"></textarea>
+                placeholder="{{ placeholder }}"></textarea>
         </div>
 
         <!-- Submit -->
