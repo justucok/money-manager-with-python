@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block content %}
+
+{% if not accounts %}
+<!-- Card ketika belum ada akun -->
+<div class="flex items-center justify-center min-h-[60vh]">
+    <div
+        class="max-w-sm mx-auto h-full p-6 border rounded-lg shadow-sm bg-gray-800 border-gray-700 text-center">
+        <svg class="w-10 h-10 mx-auto text-gray-400 mb-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor" viewBox="0 0 20 20">
+            <path
+                d="M18 5h-.7c.229-.467.349-.98.351-1.5a3.5 3.5 0 0 0-3.5-3.5c-1.717 0-3.215 1.2-4.331 2.481C8.4.842 6.949 0 5.5 0A3.5 3.5 0 0 0 2 3.5c.003.52.123 1.033.351 1.5H2a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a2 2 0 0 0-2-2Z" />
+        </svg>
+        <h5 class="mb-2 text-xl font-semibold text-white">Belum ada akun</h5>
+        <p class="mb-4 text-gray-400">Tambahkan akun tabungan atau rekening untuk mulai mencatat
+            transaksi.</p>
+        <a href="javascript:void(0);" onclick="document.getElementById('accountModal').classList.remove('hidden')"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300">
+            + Tambah Akun
+        </a>
+    </div>
+</div>
+{% include "accounts/create.html" %}
+{% else %}
+<!-- List akun jika ada -->
+<div class="md:container md:mx-auto px-4 py-6">
+    <div class="grid md:grid-cols-3 gap-4">
+        {% for acc in accounts %}
+        <div class="p-6 border rounded-lg shadow-sm bg-gray-800 border-gray-700">
+            <h5 class="mb-2 text-2xl font-bold tracking-tight text-white">{{ acc.name }}</h5>
+            {% if acc.balance < 0 %}
+                <p class="mb-3 font-normal text-red-400">Balance: Rp.{{ acc.balance }}</p>
+            {% else %}
+                <p class="mb-3 font-normal text-gray-400">Balance: Rp.{{ acc.balance }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+<div class="flex items-center justify-center">
+    <a href="javascript:void(0);" onclick="document.getElementById('accountModal').classList.remove('hidden')"
+        class="inline-flex items-center justify-center px-5 py-3 text-base font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300">
+        + Tambah Akun
+    </a>
+</div>
+{% include "accounts/create.html" %}
+{% endif %}
+
+{% endblock %}

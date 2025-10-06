@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container mx-6">
+
+
+    <h2 class="text-2xl font-bold mb-6 py-4 text-center text-gray-900">Create New Transaction</h2>
+
+    <form action="{{ url_for('transactions.store') }}" method="POST">
+        <div class="grid gap-6 mb-6 md:grid-cols-2">
+            <!-- Type -->
+            <div>
+                <label for="type" class="block mb-2 text-sm font-medium text-gray-900">Type</label>
+                <select name="type" id="type"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+            </div>
+
+            <!-- Category -->
+            <div>
+                <label for="category" class="block mb-2 text-sm font-medium text-gray-900">Category</label>
+                <div class="flex items-center gap-2">
+                    <select name="category" id="category"
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                        required>
+                        <option value="">-- Select Category --</option>
+                        {% for c in categories %}
+                        <option value="{{ c['id'] }}" data-type="{{ c['type'] }}">
+                            {{ c['category'] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Amount -->
+            <div>
+                <label for="amount" class="block mb-2 text-sm font-medium text-gray-900">Amount</label>
+                <input type="number" name="amount" id="amount" placeholder="500000"
+                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                    required />
+            </div>
+
+            <!-- Account -->
+            <div>
+                <label for="account" class="block mb-2 text-sm font-medium text-gray-900">Account</label>
+                <select name="account" id="account" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+               focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
+                    <option value="">-- Select Account --</option>
+                    {% for acc in accounts %}
+                    <option value="{{ acc.name }}">{{ acc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Note -->
+        <div class="mb-6">
+            <label for="note" class="block mb-2 text-sm font-medium text-gray-900">Note</label>
+            <textarea name="note" id="note" rows="3"
+                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                placeholder="Belinya di mana? Kamu beli apa?"></textarea>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-6 py-2.5 text-center">
+            Save Transaction
+        </button>
+    </form>
+</div>
+
+{% endblock %}

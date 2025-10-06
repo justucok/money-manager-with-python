@@ -1,0 +1,28 @@
+<!-- Modal -->
+<div id="accountModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div
+        class="w-full max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+            <h5 class="text-xl font-medium text-gray-900">Buat akun tabungan baru</h5>
+            <button onclick="document.getElementById('accountModal').classList.add('hidden')"
+                class="text-gray-400 hover:text-gray-600">&times;</button>
+        </div>
+        <form class="space-y-4" method="POST" action="{{ url_for('accounts.add') }}">
+            <div>
+                <label for="name" class="block mb-2 text-sm font-medium text-gray-900">Nama Akun</label>
+                <input type="text" name="name" id="name" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 
+                      focus:border-blue-500 block w-full p-2.5" placeholder="Contoh: Mandiri / BCA" required />
+            </div>
+            <div>
+                <label for="balance" class="block mb-2 text-sm font-medium text-gray-900">Saldo saat
+                    ini</label>
+                <input type="number" name="balance" id="balance" placeholder="0.0" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 
+                      focus:border-blue-500 block w-full p-2.5" required />
+            </div>
+            <button type="submit" class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none 
+                     focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">
+                Simpan Akun
+            </button>
+        </form>
+    </div>
+</div>
