@@ -1,0 +1,59 @@
+{% extends "modal.html "%}
+{% block content %}
+
+<!-- Modal Add Category -->
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="w-full max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <h2 class="text-lg font-semibold mb-4">Add New Budget</h2>
+        <form action="{{ url_for('categories.store') }}" method="POST" class="space-y-4">
+            <div class="mb-6">
+                <!-- Category -->
+                <div>
+                    <label for="category" class="block mb-2 text-sm font-medium text-gray-900">Category Name</label>
+                    <input type="text" name="category" id="category"
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                        required />
+                </div>
+
+                <!-- Main Group -->
+                <div>
+                    <label for="maingroup" class="block mb-2 text-sm font-medium text-gray-900">Main Group</label>
+                    <select name="maingroup" id="maingroup" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+                    focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
+                        <option value="">-- Select Main Group --</option>
+                        {% for d in [
+                        'Daily Needs', 'Household Needs', 'Personal Needs', 'Finance & Savings', 'Other'
+                        ] %}
+                        <option value="{{ d }}">{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Type -->
+                <div>
+                    <label for="type" class="block mb-2 text-sm font-medium text-gray-900">Type</label>
+                    <select name="type" id="type"
+                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                        required aria-readonly="true">
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex justify-end gap-2 mt-4">
+                    <a href="{{ url_for('budgets.index') }}"
+                        class="rounded bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

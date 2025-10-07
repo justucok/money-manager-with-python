@@ -20,10 +20,11 @@ class CategoryModel:
         ]
 
     @staticmethod
-    def add(category, type):
+    def add(category, main_group, type):
         new_data = {
             "category": {
                 "category": category,
+                "mainGroup": main_group,
                 "type": type
             }
         }
@@ -33,6 +34,7 @@ class CategoryModel:
         return {
             "id": data.get("id"),
             "category": data.get("category"),
+            "mainGroup": data.get("mainGroup"),
             "type": data.get("type")
         }
         

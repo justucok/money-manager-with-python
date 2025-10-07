@@ -18,7 +18,7 @@ def login():
         else:
             flash("Username atau password salah!", "error")
 
-    return render_template("auth/login.html")
+    return render_template("auth/signin.html")
 
 
 @auth_bp.route("/logout")

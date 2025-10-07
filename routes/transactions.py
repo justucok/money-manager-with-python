@@ -4,7 +4,6 @@ from functools import wraps
 from models.transaction import TransactionModel
 from models.account import AccountModel
 from models.category import CategoryModel
-from models.expense import ExpenseModel
 from config import GSHEET_URL
 
 transaction_bp = Blueprint("transactions", __name__)
@@ -67,7 +66,7 @@ def createIncome():
     
     
     return render_template(
-        "transactions/create.html",
+        "transactions/modal-transaction.html",
         accounts=accounts,
         categories=categories,
         trans_type=trans_type,
@@ -85,7 +84,7 @@ def createExpense():
     placeholder = "Belinya dimana? Kamu beli apa?"
     
     return render_template(
-        "transactions/create.html",
+        "transactions/modal-transaction.html",
         accounts=accounts,
         categories=categories,
         trans_type=trans_type,
@@ -129,6 +128,7 @@ def store():
     return redirect(url_for('transactions.index'))
 
 @transaction_bp.route('/delete/<int:transaction_id>', methods=["POST"])
+@login_required
 def delete(transaction_id):
     # Ambil transaksi dulu
     transaction = TransactionModel.get(transaction_id)

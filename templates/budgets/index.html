@@ -1,0 +1,118 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<!-- Search Bar -->
+<form action="{{ url_for('budgets.index') }}" method="get" class="flex justify-center gap-3">
+    <div>
+        <label for="Search" class="text-xs font-medium text-gray-700">Search Category</label>
+        <div class="relative w-lg">
+            <input type="text" name="search" id="Search" value="{{ search or '' }}"
+                class="mt-0.5 h-11 w-full rounded border-gray-300 pe-10 shadow-sm sm:text-sm" />
+            <span class="absolute inset-y-0 right-2 grid w-8 place-content-center">
+                <button type="submit" aria-label="Search"
+                    class="rounded-full p-1.5 text-gray-700 transition-colors hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="size-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 
+                            5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                    </svg>
+                </button>
+            </span>
+        </div>
+    </div>
+
+    <div>
+        <label for="month" class="text-xs font-medium text-gray-700">Month</label>
+        <select name="month" id="month" class="mt-0.5 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+            focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+            <option value="">-- All Months --</option>
+            {% for m in [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+            ] %}
+            <option value="{{ m }}" {% if month==m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+
+<!-- Create Button -->
+<div class="flex justify-end w-full gap-4 pe-4 mt-6">
+    <a class="group inline-block rounded-sm bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 p-[2px] hover:text-white focus:ring-3 focus:outline-hidden"
+        href="{{ url_for('budgets.create') }}">
+        <span class="block rounded-xs bg-white px-8 py-3 text-sm font-medium group-hover:bg-transparent">
+            + Create Budget
+        </span>
+    </a>
+    <a class="group inline-block rounded-sm bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500 p-[2px] hover:text-white focus:ring-3 focus:outline-hidden"
+        href="{{ url_for('categories.create') }}">
+        <span class="block rounded-xs bg-white px-8 py-3 text-sm font-medium group-hover:bg-transparent">
+            + Create Category
+        </span>
+    </a>
+</div>
+
+{% if not budgets_by_year %}
+<!-- Card ketika belum ada akun -->
+<div class="flex items-center justify-center min-h-[60vh]">
+    <div role="alert" class="border-s-4 border-red-700 bg-red-50 p-4">
+        <div class="flex items-center gap-2 text-red-700">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                <path fill-rule="evenodd"
+                    d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z"
+                    clip-rule="evenodd" />
+            </svg>
+
+            <strong class="font-medium"> Something went wrong </strong>
+        </div>
+
+        <p class="mt-2 text-sm text-red-700">
+            Budget Not Found. 404<br>
+            Setup a new budget first to display here..
+        </p>
+    </div>
+
+</div>
+
+{% else %}
+
+<!-- Table Content -->
+{% for year, items in budgets_by_year.items() %}
+<section class="mt-8">
+    <div class="mx-auto max-w-screen-xl py-4 sm:px-6 lg:px-8">
+        <span class="flex items-center mb-3">
+            <span class="h-px flex-1 bg-gray-600"></span>
+            <span class="shrink-0 ps-4 text-gray-900 font-semibold">{{ year }}</span>
+        </span>
+
+        {% for r in items %}
+        <div class="flow-root py-3">
+            <dl class="-my-2 divide-y divide-gray-200 rounded border border-gray-200 text-sm *:even:bg-gray-50">
+                <div class="grid grid-cols-1 gap-1 p-3 sm:grid-cols-3 sm:gap-4">
+                    <dt class="font-medium text-gray-900">Category</dt>
+                    <dd class="text-gray-700 sm:col-span-2">{{ r["category"] }}</dd>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1 p-3 sm:grid-cols-3 sm:gap-4">
+                    <dt class="font-medium text-gray-900">Month</dt>
+                    <dd class="text-gray-700 sm:col-span-2">{{ r["month"] }}</dd>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1 p-3 sm:grid-cols-3 sm:gap-4">
+                    <dt class="font-medium text-gray-900">Budget Amount</dt>
+                    <dd class="text-gray-700 sm:col-span-2">Rp {{ r["amount"] }}</dd>
+                </div>
+            </dl>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+{% endif %}
+
+
+
+
+
+{% endblock %}

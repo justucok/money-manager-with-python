@@ -1,195 +1,113 @@
-{% extends "layout.html" %} {% block content %}
+{% extends "layout.html" %}
+{% block content %}
 
-<div class="md:container md:mx-auto px-4 py-16 flex flex-col items-center justify-center text-center">
-    <h1 class="mb-4 text-4xl font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl">
-        Manage Your Finances Easily
-    </h1>
-    <p class="mb-6 text-lg font-normal text-gray-500 lg:text-xl sm:px-16 xl:px-48 dark:text-gray-400">
-        Create and track your income and expenses with just a few clicks.
-        Stay on top of your financial health anytime, anywhere.
-    </p>
-</div>
+<section>
+    <div class="mx-auto max-w-screen-xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="space-y-4 md:space-y-8">
+            <!-- Hero Section -->
+            <div class="max-w-prose">
+                <h2 class="text-2xl font-semibold text-gray-900 sm:text-3xl">
+                    Manage Your Finances Easily
+                </h2>
 
-<div class="mx-4 px-2 mb-6 flex justify-end">
-    <form method="get" action="{{ url_for('transactions.index') }}" class="flex items-center gap-2">
-        <input type="month" id="month" name="month" value="{{ current_month }}"
-            class="border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5 dark:bg-gray-700 dark:text-white">
-        <button type="submit" class="px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800">
-            Filter
-        </button>
-    </form>
-</div>
-
-<!-- Income Table -->
-<div class="countainer overflow-x-auto mx-4 px-2">
-    <table class="w-full text-sm text-left rtl:text-right text-gray-200">
-        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-            <tr>
-                <th scope="col" class="px-6 py-3 rounded-s-lg">
-                    Category
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Type
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Amount
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Account
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Date
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Action
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if not records %}
-            <tr>
-                <td colspan="6" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
-                    Belum ada transaksi
-                </td>
-            </tr>
-            {% else %}
-            {% for r in incomes %}
-            <tr class="bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-bold whitespace-nowrap text-white">
-                    {{ r['category'] }}
-                </th>
-                {% if r['type'] == "expense" %}
-                <td class="px-6 py-4 text-red-400">
-                    {{ r['type'].upper() }}
-                </td>
+                {% if not records %}
+                <p class="mt-4 text-gray-700">
+                    Transaction Not Found. 404<br>
+                    Create a new transaction first to display here..
+                </p>
                 {% else %}
-                <td class="px-6 py-4 text-green-400">
-                    {{ r['type'].upper() }}
-                </td>
-                {% endif %}
-                <td class="px-6 py-4">
-                    Rp {{ r['amount'] }}
-                </td>
-                <td class="px-6 py-4">
-                    {{ r['account'] }}
-                </td>
-                <td class="px-6 py-4">
-                    {{ r['date'] }}
-                </td>
-                <td class="px-6 py-4">
-                    <form action="{{ url_for('transactions.delete', transaction_id=r['id']) }}" method="post"
-                        style="display:inline;">
-                        <button type="submit" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
-                       focus:ring-4 focus:outline-none focus:ring-red-300 font-medium 
-                       rounded-lg text-sm px-2 py-0.5 text-center mb-2">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-            {% endif %}
-        </tbody>
-        <tfoot>
-            <tr class="font-semibold text-gray-900">
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <th scope="row" class="px-6 py-3 text-base">Balance</th>
-                {% if balances.__total__ < 0 %} <td class="px-6 py-3 text-red-900">Rp. {{ balances.__total__ }}</td>
-                    {% else %}
-                    <td class="px-6 py-3">Rp. {{ balances.__total__ }}</td>
-                    {% endif %}
-            </tr>
-        </tfoot>
-    </table>
-</div>
+            </div>
 
-<!-- Expense Table -->
-<div class="countainer overflow-x-auto mx-4 px-2">
-    <table class="w-full text-sm text-left rtl:text-right text-gray-200">
-        <thead class="text-xs text-gray-700 uppercase bg-gray-100">
-            <tr>
-                <th scope="col" class="px-6 py-3 rounded-s-lg">
-                    Category
-                </th>
-                <th scope="col" class="px-6 py-3">
-                    Type
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Amount
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Account
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Date
-                </th>
-                <th scope="col" class="px-6 py-3 rounded-e-lg">
-                    Action
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            {% if not records %}
-            <tr>
-                <td colspan="6" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
-                    Belum ada transaksi
-                </td>
-            </tr>
-            {% else %}
-            {% for r in expenses %}
-            <tr class="bg-gray-800">
-                <th scope="row" class="px-6 py-4 font-bold whitespace-nowrap text-white">
-                    {{ r['category'] }}
-                </th>
-                {% if r['type'] == "expense" %}
-                <td class="px-6 py-4 text-red-400">
-                    {{ r['type'].upper() }}
-                </td>
-                {% else %}
-                <td class="px-6 py-4 text-green-400">
-                    {{ r['type'].upper() }}
-                </td>
-                {% endif %}
-                <td class="px-6 py-4">
-                    Rp {{ r['amount'] }}
-                </td>
-                <td class="px-6 py-4">
-                    {{ r['account'] }}
-                </td>
-                <td class="px-6 py-4">
-                    {{ r['date'] }}
-                </td>
-                <td class="px-6 py-4">
-                    <form action="{{ url_for('transactions.delete', transaction_id=r['id']) }}" method="post"
-                        style="display:inline;">
-                        <button type="submit" class="text-red-700 hover:text-white border border-red-700 hover:bg-red-800 
-                       focus:ring-4 focus:outline-none focus:ring-red-300 font-medium 
-                       rounded-lg text-sm px-2 py-0.5 text-center mb-2">
-                            Delete
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
+            <!-- Table Content -->
+            <!-- Income Table -->
+            <span class="flex items-center">
+                <span class="h-px flex-1 bg-gray-600"></span>
+                <span class="shrink-0 ps-4 text-gray-900 text-bold"> Income </span>
+            </span>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y-2 divide-gray-200">
+                    <thead class="ltr:text-left rtl:text-right">
+                        <tr class="*:font-medium *:text-gray-900">
+                            <th class="px-3 py-2 whitespace-nowrap">Category</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Type</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Amount</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Account</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Date</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for r in incomes %}
+                        <tr class="*:text-gray-900 *:first:font-medium">
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['category'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-green-400">{{ r['type'].capitalize() }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">Rp {{ r['amount'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['account'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['date'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">
+                                <form action="{{ url_for('transactions.delete', transaction_id=r['id']) }}"
+                                    method="post">
+                                    <button type="submit" class="inline-block underline font-xs text-red-600 justify-end">
+                                        Del
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Expense Table -->
+            <span class="flex items-center mt-6">
+                <span class="h-px flex-1 bg-gray-600"></span>
+                <span class="shrink-0 ps-4 text-gray-900 text-bold"> Expenses </span>
+            </span>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y-2 divide-gray-200">
+                    <thead class="ltr:text-left rtl:text-right">
+                        <tr class="*:font-medium *:text-gray-900">
+                            <th class="px-3 py-2 whitespace-nowrap">Category</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Type</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Amount</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Account</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Date</th>
+                            <th class="px-3 py-2 whitespace-nowrap">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for r in expenses %}
+                        <tr class="*:text-gray-900 *:first:font-medium">
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['category'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-red-400">{{ r['type'].capitalize() }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">Rp {{ r['amount'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['account'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">{{ r['date'] }}</td>
+                            <td class="px-3 py-2 whitespace-nowrap">
+                                <form action="{{ url_for('transactions.delete', transaction_id=r['id']) }}"
+                                    method="post">
+                                    <button type="submit" class="inline-block underline font-xs text-red-600 justify-end">
+                                        Del
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% endif %}
-        </tbody>
-        <tfoot>
-            <tr class="font-semibold text-gray-900">
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <td class="px-6 py-3"></td>
-                <th scope="row" class="px-6 py-3 text-base">Balance</th>
-                {% if balances.__total__ < 0 %} <td class="px-6 py-3 text-red-900">Rp. {{ balances.__total__ }}</td>
-                    {% else %}
-                    <td class="px-6 py-3">Rp. {{ balances.__total__ }}</td>
-                    {% endif %}
-            </tr>
-        </tfoot>
-    </table>
-</div>
+
+            <div class="fixed inset-x-0 bottom-0 z-auto border-t border-gray-200 bg-gray-100 px-4 py-2 text-gray-900">
+                <p class="text-center font-medium">
+                    Balance {{ balances.__total__ }} IDR
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
 
 {% endblock %}

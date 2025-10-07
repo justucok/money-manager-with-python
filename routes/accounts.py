@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from functools import wraps
+from datetime import datetime
 from models.account import AccountModel
 
 account_bp = Blueprint("accounts", __name__)
@@ -16,14 +17,20 @@ def login_required(f):
 @login_required
 def index():
     accounts = AccountModel.all()
-    return render_template("accounts/index.html", accounts=accounts)
+    today = datetime.today()
+    return render_template("accounts/index.html", accounts=accounts, today=today)
+
+@account_bp.route('/create')
+@login_required
+def create():
+    return render_template("accounts/modal-account.html")
 
 @account_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
     if request.method == 'POST':
         name = request.form["name"]
-        balance = float(request.form.get("balance", 0))
+        balance = request.form.get("balance", 0)
         
         AccountModel.add(name, balance)
         flash("Transaksi telah dihapus.", "info")

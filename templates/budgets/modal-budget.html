@@ -1,0 +1,69 @@
+{% extends "modal.html "%}
+{% block content %}
+
+<!-- Modal Add Category -->
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+    <div class="w-full max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <h2 class="text-lg font-semibold mb-4">Add New Budget</h2>
+        <form action="{{ url_for('budgets.store') }}" method="POST" class="space-y-4">
+            <div class="mb-6">
+                <!-- Category -->
+                <div>
+                    <label for="category" class="block mb-2 text-sm font-medium text-gray-900">Category</label>
+                    <div class="flex items-center gap-2">
+                        <select name="category" id="category" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+                        focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
+                            <option value="">-- Select Category --</option>
+                            {% for c in categories %}
+                            <option value="{{ c['category'] }}">{{ c['category'] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Month -->
+                <div>
+                    <label for="month" class="block mb-2 text-sm font-medium text-gray-900">Month</label>
+                    <select name="month" id="month" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+                    focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
+                        <option value="">-- Select Month --</option>
+                        {% for m in [
+                        'January', 'February', 'March', 'April', 'May', 'June',
+                        'July', 'August', 'September', 'October', 'November', 'December'
+                        ] %}
+                        <option value="{{ m }}">{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Year -->
+                <div>
+                    <label for="year" class="block mb-2 text-sm font-medium text-gray-900">Year</label>
+                    <input type="number" name="year" id="year" placeholder="2025" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+                    focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required />
+                </div>
+
+                <!-- Amount -->
+                <div>
+                    <label for="amount" class="block mb-2 text-sm font-medium text-gray-900">Amount</label>
+                    <input type="number" name="amount" id="amount" placeholder="0.00" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg 
+                    focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required />
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex justify-end gap-2 mt-4">
+                    <a href="{{ url_for('budgets.index') }}"
+                        class="rounded bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
